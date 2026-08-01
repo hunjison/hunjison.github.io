@@ -219,9 +219,18 @@ Run:
 ```bash
 grep -c "Jihun Son" _site/index.html
 grep -c "jihun-son-9a749924a" _site/index.html
-grep -c "esby9774@gmail.com" _site/index.html
+grep -c "fa-linkedin" _site/index.html
+grep -c "'esby9774','gmail.com'" _site/index.html
 ```
 Expected: each returns a count ≥ 1.
+
+Note the email check. Chirpy **obfuscates** the sidebar address against scrapers, emitting
+
+```html
+href="javascript:void(location.href = 'mailto:' + ['esby9774','gmail.com'].join('@'))"
+```
+
+so the literal `esby9774@gmail.com` never appears in the sidebar HTML and grepping for it returns 0 even when everything is correct.
 
 - [ ] **Step 4: Verify no stale placeholders survive**
 
@@ -789,4 +798,4 @@ Not tasks — things to hand over at the end:
 - **New post workflow:** copy `_posts/2026-08-02-uds-security-access.md`, rename with today's date, create the matching `assets/img/posts/<slug>/` directory, update `img_path`.
 - **Image pasting:** install the VS Code *Paste Image* extension and set its target directory to the post's image folder, so a screenshot paste writes the file and inserts the path in one step.
 - **Deferred by the spec:** giscus comments, analytics, avatar, custom domain. Each is a `_config.yml` change when wanted.
-- **Email exposure:** `esby9774@gmail.com` is published as a `mailto:` link and will be scraped. This was chosen deliberately; obfuscation is available later if spam becomes a problem.
+- **Email exposure:** the **sidebar** icon is already scraper-resistant — Chirpy emits the address split across a JS array rather than a plain `mailto:`. The **About page** link is a plain `mailto:` and *is* scrapeable. If spam becomes a problem, that one link is the thing to change.
