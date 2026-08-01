@@ -98,7 +98,7 @@ Images live beside the post that uses them, under a per-post directory:
 assets/img/posts/<post-slug>/
 ```
 
-Each post sets `img_path` in its front matter to that directory, so the body references
+Each post sets `media_subpath` in its front matter to that directory, so the body references
 images by bare filename. This keeps Markdown readable and makes a post plus its assets easy
 to move or delete as a unit.
 

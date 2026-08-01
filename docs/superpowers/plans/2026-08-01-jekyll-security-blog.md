@@ -560,12 +560,12 @@ git commit -m "feat: write About page"
 
 **Files:**
 - Create: `_posts/2026-08-01-welcome.md`
-- Create: `_posts/2026-08-02-uds-security-access.md`
-- Create: `assets/img/posts/2026-08-02-uds-security-access/` (directory)
+- Create: `_posts/2026-08-01-uds-security-access.md`
+- Create: `assets/img/posts/2026-08-01-uds-security-access/` (directory)
 
 **Interfaces:**
 - Consumes: nothing beyond a building site.
-- Produces: the reference post, which is the template every future post is copied from. Its front matter keys (`categories`, `tags`, `img_path`, `mermaid`) are the documented per-post interface.
+- Produces: the reference post, which is the template every future post is copied from. Its front matter keys (`categories`, `tags`, `media_subpath`, `mermaid`) are the documented per-post interface.
 
 **On the category spine:** the spec names five categories, but Chirpy derives categories from post front matter via `jekyll-archives` — there is no file that declares them. Do not go looking for one. These two posts create `Notes` and `Automotive Security`; the remaining three (`Embedded Security`, `Tooling`, `Standards`) come into existence when the first post in each is written. Spell them exactly as the spec does, since a typo silently creates a sixth category.
 
@@ -598,15 +598,15 @@ side effect.
 
 - [ ] **Step 2: Write the reference post**
 
-This post is *also* documentation — it demonstrates every formatting feature, so future posts can be started by copying it. `img_path` is what lets the body reference images by bare filename.
+This post is *also* documentation — it demonstrates every formatting feature, so future posts can be started by copying it. `media_subpath` is what lets the body reference images by bare filename.
 
 ```markdown
 ---
 title: "UDS Security Access: How the Seed-and-Key Handshake Fails"
-date: 2026-08-02 09:00:00 +0900
+date: 2026-08-01 14:00:00 +0900
 categories: [Automotive Security]
 tags: [uds, can, iso-14229, reverse-engineering]
-img_path: /assets/img/posts/2026-08-02-uds-security-access/
+media_subpath: /assets/img/posts/2026-08-01-uds-security-access
 mermaid: true
 ---
 
@@ -688,7 +688,7 @@ The post references `uds-seed-key-capture.png`. This must be an actual image fil
 Generate a genuine PNG:
 
 ```powershell
-New-Item -ItemType Directory -Force assets/img/posts/2026-08-02-uds-security-access
+New-Item -ItemType Directory -Force assets/img/posts/2026-08-01-uds-security-access
 Add-Type -AssemblyName System.Drawing
 $bmp = New-Object System.Drawing.Bitmap 800,240
 $g = [System.Drawing.Graphics]::FromImage($bmp)
@@ -697,12 +697,12 @@ $font = New-Object System.Drawing.Font('Consolas',18)
 $brush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255,167,38))
 $g.DrawString("placeholder - replace with real candump capture",$font,$brush,24,100)
 $g.Dispose()
-$bmp.Save((Resolve-Path assets/img/posts/2026-08-02-uds-security-access).Path + "\uds-seed-key-capture.png",
+$bmp.Save((Resolve-Path assets/img/posts/2026-08-01-uds-security-access).Path + "\uds-seed-key-capture.png",
   [System.Drawing.Imaging.ImageFormat]::Png)
 $bmp.Dispose()
 ```
 
-Run: `ls -l assets/img/posts/2026-08-02-uds-security-access/`
+Run: `ls -l assets/img/posts/2026-08-01-uds-security-access/`
 Expected: `uds-seed-key-capture.png` exists and is >1 KB.
 
 - [ ] **Step 4: Build**
@@ -820,7 +820,10 @@ Confirm each spec success criterion:
 
 Not tasks — things to hand over at the end:
 
-- **New post workflow:** copy `_posts/2026-08-02-uds-security-access.md`, rename with today's date, create the matching `assets/img/posts/<slug>/` directory, update `img_path`.
+- **New post workflow:** copy `_posts/2026-08-01-uds-security-access.md`, rename with today's date, create the matching `assets/img/posts/<slug>/` directory, update `media_subpath`.
+- **Future-dated posts vanish.** Jekyll skips any post whose `date` is later than build time, printing only a quiet `Skipping: ... has a future date`. A post that "did not appear" is almost always this. Either correct the date or set `future: true` in `_config.yml`.
+- **Mermaid does not re-theme on a live toggle.** It reads the theme once at init, so switching light↔dark without reloading leaves the diagram in the previous theme. Upstream Chirpy behaviour; a reload fixes it. Not worth patching.
+- **Ruby is not on the inherited PATH** in some shells even though the installer registered it. If `bundle` is not found, prepend `C:\Ruby33-x64\bin` to `PATH` for that shell.
 - **Image pasting:** install the VS Code *Paste Image* extension and set its target directory to the post's image folder, so a screenshot paste writes the file and inserts the path in one step.
 - **Deferred by the spec:** giscus comments, analytics, avatar, custom domain. Each is a `_config.yml` change when wanted.
 - **Email exposure:** the **sidebar** icon is already scraper-resistant — Chirpy emits the address split across a JS array rather than a plain `mailto:`. The **About page** link is a plain `mailto:` and *is* scrapeable. If spam becomes a problem, that one link is the thing to change.
