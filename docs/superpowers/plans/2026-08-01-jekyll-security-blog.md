@@ -89,10 +89,13 @@ git clone --depth 1 https://github.com/cotes2020/chirpy-starter.git \
 Copy in only these, overwriting the placeholder `_config.yml`:
 
 ```
-Gemfile  _config.yml  index.html  .gitignore  .gitattributes
+Gemfile  _config.yml  index.html  .gitignore  .gitattributes  .nojekyll
 _plugins/posts-lastmod-hook.rb
 _tabs/about.md  _tabs/archives.md  _tabs/categories.md  _tabs/tags.md
+_data/contact.yml  _data/share.yml
 ```
+
+`_data/` is **required**, not optional. Jekyll reads `_layouts`, `_includes`, `_sass`, and `assets` from a gem theme but **not `_data`** — which is why the starter bundles it. `_data/contact.yml` drives the sidebar contact icons; without it they vanish.
 
 Do **not** copy `.gitmodules`, `.devcontainer/`, `tools/`, `LICENSE`, or `README.md`.
 
@@ -142,7 +145,7 @@ git commit -m "feat: scaffold Chirpy 7.6 site skeleton"
 ### Task 2: Site configuration and identity
 
 **Files:**
-- Modify: `_config.yml`
+- Modify: `_config.yml`, `_data/contact.yml`
 
 **Interfaces:**
 - Consumes: the skeleton from Task 1.
@@ -174,13 +177,34 @@ social:
   links:
     - https://github.com/hunjison
     - https://www.linkedin.com/in/jihun-son-9a749924a/
-
-theme_mode: dark
 ```
+
+Leave `theme_mode` **empty**. It looks like the way to express the spec's dark-first intent, but it is a hard lock, not a default: `_base.scss` computes `$enable-light: $theme == light or $enable-dual`, so setting `dark` stops the light block being emitted at all — the Task 3 light palette becomes dead code and the sidebar toggle disappears. Empty enables dual mode: follow the OS preference, with a working toggle.
 
 Delete the `twitter:` block and the `- https://twitter.com/username` link entry — an unset Twitter handle emits a broken SEO meta tag.
 
 Leave `comments.provider` and every `analytics.*` id **empty** — the spec defers both.
+
+- [ ] **Step 1b: Add the LinkedIn icon to the sidebar**
+
+`social.links` in `_config.yml` only feeds SEO metadata. The sidebar icon row is driven separately by `_data/contact.yml`, where LinkedIn ships commented out. Edit `_data/contact.yml`: delete the `twitter` block, and uncomment the `linkedin` block with the real URL, so the list reads:
+
+```yaml
+- type: github
+  icon: "fab fa-github"
+
+- type: linkedin
+  icon: "fab fa-linkedin"
+  url: "https://www.linkedin.com/in/jihun-son-9a749924a/"
+
+- type: email
+  icon: "fas fa-envelope"
+  noblank: true
+
+- type: rss
+  icon: "fas fa-rss"
+  noblank: true
+```
 
 - [ ] **Step 2: Rebuild**
 
@@ -195,9 +219,18 @@ Run:
 ```bash
 grep -c "Jihun Son" _site/index.html
 grep -c "jihun-son-9a749924a" _site/index.html
-grep -c "esby9774@gmail.com" _site/index.html
+grep -c "fa-linkedin" _site/index.html
+grep -c "'esby9774','gmail.com'" _site/index.html
 ```
 Expected: each returns a count ≥ 1.
+
+Note the email check. Chirpy **obfuscates** the sidebar address against scrapers, emitting
+
+```html
+href="javascript:void(location.href = 'mailto:' + ['esby9774','gmail.com'].join('@'))"
+```
+
+so the literal `esby9774@gmail.com` never appears in the sidebar HTML and grepping for it returns 0 even when everything is correct.
 
 - [ ] **Step 4: Verify no stale placeholders survive**
 
@@ -256,9 +289,15 @@ The first half reproduces the gem's own entry point verbatim — the shadowing f
    Dark: cool near-black, amber primary, cyan secondary.
    Light: same hues, darkened — amber on white is ~1.9:1 and unusable.
    Contrast ratios noted per token, measured against that mode's --main-bg.
+
+   Selectors must be ':root[...]', not 'html[...]'. Chirpy defines its own
+   colors at ':root[data-bs-theme="dark"]' — specificity (0,2,0). An
+   'html[...]' rule is (0,1,1) and loses, so the overrides compile but never
+   apply. Matching ':root' ties specificity, and source order (we are
+   appended after '@use main') decides in our favour.
    ---------------------------------------------------------------- */
 
-html[data-bs-theme='dark'] {
+@mixin palette-dark {
   --main-bg: #0d0f12;
   --sidebar-bg: #090b0e;
   --card-bg: #12151a;
@@ -278,7 +317,7 @@ html[data-bs-theme='dark'] {
   --checkbox-checked-color: #ffa726;
 }
 
-html[data-bs-theme='light'] {
+@mixin palette-light {
   --link-color: #9a5b00;              /*  5.4:1 on white */
   --link-underline-color: #e0c9a6;
   --site-title-color: #9a5b00;
@@ -286,6 +325,17 @@ html[data-bs-theme='light'] {
 
   --btn-share-hover-color: #00707f;   /*  5.8:1 on white */
   --checkbox-checked-color: #9a5b00;
+}
+
+/* Explicit choice — the visitor has used the sidebar toggle. */
+:root[data-bs-theme='dark'] { @include palette-dark; }
+:root[data-bs-theme='light'] { @include palette-light; }
+
+/* No choice yet — first visit, no attribute set. Without this branch a
+   first-time visitor sees stock Chirpy colors. */
+:root:not([data-bs-theme]) {
+  @media (prefers-color-scheme: dark) { @include palette-dark; }
+  @media (prefers-color-scheme: light) { @include palette-light; }
 }
 ```
 
@@ -322,10 +372,18 @@ git commit -m "feat: add diagnostic-instrumentation color palette"
 
 **Files:**
 - Create: `assets/fonts/inter-latin-wght-normal.woff2`, `assets/fonts/jetbrains-mono-latin-wght-normal.woff2`
-- Modify: `assets/css/jekyll-theme-chirpy.scss` (append below Task 3's block)
+- Create: `assets/css/fonts.css` (the `@font-face` rules)
+- Create: `_data/origin/cors.yml` (shadows the gem's, to drop Google Fonts)
+- Modify: `assets/css/jekyll-theme-chirpy.scss`
 
 **Interfaces:**
-- Consumes: `assets/css/jekyll-theme-chirpy.scss` from Task 3. Append only — do not restructure the color block.
+- Consumes: `assets/css/jekyll-theme-chirpy.scss` from Task 3.
+
+**Chirpy loads its own Google Fonts.** `_includes/head.html` emits a `<link>` built from `site.data.origin[type].webfonts`, which in the gem's `_data/origin/cors.yml` points at `fonts.googleapis.com` for Lato and Source Sans Pro. Adding `@font-face` rules does **not** remove that request — the spec's "no third-party font request" goal is only met by also shadowing that data file. Jekyll data files replace rather than merge, so the shadow must be a complete copy; note the re-sync obligation on theme upgrade.
+
+**Override the SCSS variables, don't fight them in CSS.** `_sass/abstracts/_variables.scss` declares `$font-family-base` and `$font-family-heading` as `!default`, so they can be set in the existing `@use 'abstracts/variables' with (...)` block. Every theme rule that references them follows automatically — `h1`–`h5` get the heading font through the `%heading` placeholder. Only four selectors hardcode a family and need CSS: `kbd`, `.pagination`, `#archives .day`, `#tags .tag span`.
+
+**Watch specificity again.** The theme styles the site title as `#sidebar .site-title` (1,1,0). A bare `.site-title` override (0,1,0) loses silently — the same class of bug as Task 3.
 
 - [ ] **Step 1: Download the variable fonts**
 
@@ -502,12 +560,12 @@ git commit -m "feat: write About page"
 
 **Files:**
 - Create: `_posts/2026-08-01-welcome.md`
-- Create: `_posts/2026-08-02-uds-security-access.md`
-- Create: `assets/img/posts/2026-08-02-uds-security-access/` (directory)
+- Create: `_posts/2026-08-01-uds-security-access.md`
+- Create: `assets/img/posts/2026-08-01-uds-security-access/` (directory)
 
 **Interfaces:**
 - Consumes: nothing beyond a building site.
-- Produces: the reference post, which is the template every future post is copied from. Its front matter keys (`categories`, `tags`, `img_path`, `mermaid`) are the documented per-post interface.
+- Produces: the reference post, which is the template every future post is copied from. Its front matter keys (`categories`, `tags`, `media_subpath`, `mermaid`) are the documented per-post interface.
 
 **On the category spine:** the spec names five categories, but Chirpy derives categories from post front matter via `jekyll-archives` — there is no file that declares them. Do not go looking for one. These two posts create `Notes` and `Automotive Security`; the remaining three (`Embedded Security`, `Tooling`, `Standards`) come into existence when the first post in each is written. Spell them exactly as the spec does, since a typo silently creates a sixth category.
 
@@ -540,15 +598,15 @@ side effect.
 
 - [ ] **Step 2: Write the reference post**
 
-This post is *also* documentation — it demonstrates every formatting feature, so future posts can be started by copying it. `img_path` is what lets the body reference images by bare filename.
+This post is *also* documentation — it demonstrates every formatting feature, so future posts can be started by copying it. `media_subpath` is what lets the body reference images by bare filename.
 
 ```markdown
 ---
 title: "UDS Security Access: How the Seed-and-Key Handshake Fails"
-date: 2026-08-02 09:00:00 +0900
+date: 2026-08-01 14:00:00 +0900
 categories: [Automotive Security]
 tags: [uds, can, iso-14229, reverse-engineering]
-img_path: /assets/img/posts/2026-08-02-uds-security-access/
+media_subpath: /assets/img/posts/2026-08-01-uds-security-access
 mermaid: true
 ---
 
@@ -630,7 +688,7 @@ The post references `uds-seed-key-capture.png`. This must be an actual image fil
 Generate a genuine PNG:
 
 ```powershell
-New-Item -ItemType Directory -Force assets/img/posts/2026-08-02-uds-security-access
+New-Item -ItemType Directory -Force assets/img/posts/2026-08-01-uds-security-access
 Add-Type -AssemblyName System.Drawing
 $bmp = New-Object System.Drawing.Bitmap 800,240
 $g = [System.Drawing.Graphics]::FromImage($bmp)
@@ -639,12 +697,12 @@ $font = New-Object System.Drawing.Font('Consolas',18)
 $brush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255,167,38))
 $g.DrawString("placeholder - replace with real candump capture",$font,$brush,24,100)
 $g.Dispose()
-$bmp.Save((Resolve-Path assets/img/posts/2026-08-02-uds-security-access).Path + "\uds-seed-key-capture.png",
+$bmp.Save((Resolve-Path assets/img/posts/2026-08-01-uds-security-access).Path + "\uds-seed-key-capture.png",
   [System.Drawing.Imaging.ImageFormat]::Png)
 $bmp.Dispose()
 ```
 
-Run: `ls -l assets/img/posts/2026-08-02-uds-security-access/`
+Run: `ls -l assets/img/posts/2026-08-01-uds-security-access/`
 Expected: `uds-seed-key-capture.png` exists and is >1 KB.
 
 - [ ] **Step 4: Build**
@@ -762,7 +820,10 @@ Confirm each spec success criterion:
 
 Not tasks — things to hand over at the end:
 
-- **New post workflow:** copy `_posts/2026-08-02-uds-security-access.md`, rename with today's date, create the matching `assets/img/posts/<slug>/` directory, update `img_path`.
+- **New post workflow:** copy `_posts/2026-08-01-uds-security-access.md`, rename with today's date, create the matching `assets/img/posts/<slug>/` directory, update `media_subpath`.
+- **Future-dated posts vanish.** Jekyll skips any post whose `date` is later than build time, printing only a quiet `Skipping: ... has a future date`. A post that "did not appear" is almost always this. Either correct the date or set `future: true` in `_config.yml`.
+- **Mermaid does not re-theme on a live toggle.** It reads the theme once at init, so switching light↔dark without reloading leaves the diagram in the previous theme. Upstream Chirpy behaviour; a reload fixes it. Not worth patching.
+- **Ruby is not on the inherited PATH** in some shells even though the installer registered it. If `bundle` is not found, prepend `C:\Ruby33-x64\bin` to `PATH` for that shell.
 - **Image pasting:** install the VS Code *Paste Image* extension and set its target directory to the post's image folder, so a screenshot paste writes the file and inserts the path in one step.
 - **Deferred by the spec:** giscus comments, analytics, avatar, custom domain. Each is a `_config.yml` change when wanted.
-- **Email exposure:** `esby9774@gmail.com` is published as a `mailto:` link and will be scraped. This was chosen deliberately; obfuscation is available later if spam becomes a problem.
+- **Email exposure:** the **sidebar** icon is already scraper-resistant — Chirpy emits the address split across a JS array rather than a plain `mailto:`. The **About page** link is a plain `mailto:` and *is* scrapeable. If spam becomes a problem, that one link is the thing to change.

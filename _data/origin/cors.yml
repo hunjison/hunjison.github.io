@@ -1,0 +1,66 @@
+# ─────────────────────────────────────────────────────────────────────────
+# COPIED FROM jekyll-theme-chirpy 7.6.0 (_data/origin/cors.yml).
+#
+# Jekyll data files replace rather than merge, so this must stay a COMPLETE
+# copy — dropping a key here makes _includes/head.html emit an empty URL for
+# it. Only two things differ from upstream:
+#
+#   1. `webfonts` points at our self-hosted /assets/css/fonts.css instead of
+#      fonts.googleapis.com, so no third-party font request is made.
+#   2. The fonts.googleapis.com / fonts.gstatic.com resource hints are gone,
+#      since we never contact those hosts now.
+#
+# ON THEME UPGRADE: re-diff this against the gem's copy —
+#   bundle info jekyll-theme-chirpy --path
+# A new library key added upstream will be missing here and render as a
+# broken link until re-synced.
+# ─────────────────────────────────────────────────────────────────────────
+
+# Resource Hints
+resource_hints:
+  - url: https://cdn.jsdelivr.net
+    links:
+      - rel: preconnect
+      - rel: dns-prefetch
+
+# Web Fonts — self-hosted, see assets/css/fonts.css
+webfonts: /assets/css/fonts.css
+
+# Libraries
+
+bootstrap:
+  css: https://cdn.jsdelivr.net/npm/bootstrap@5/dist/css/bootstrap.min.css
+
+toc:
+  css: https://cdn.jsdelivr.net/npm/tocbot@4/dist/tocbot.min.css
+  js: https://cdn.jsdelivr.net/npm/tocbot@4/dist/tocbot.min.js
+
+fontawesome:
+  css: https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7/css/all.min.css
+
+search:
+  js: https://cdn.jsdelivr.net/npm/simple-jekyll-search@1/dest/simple-jekyll-search.min.js
+
+mermaid:
+  js: https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js
+
+dayjs:
+  js:
+    common: https://cdn.jsdelivr.net/npm/dayjs@1/dayjs.min.js
+    locale: https://cdn.jsdelivr.net/npm/dayjs@1/locale/:LOCALE.js
+    relativeTime: https://cdn.jsdelivr.net/npm/dayjs@1/plugin/relativeTime.js
+    localizedFormat: https://cdn.jsdelivr.net/npm/dayjs@1/plugin/localizedFormat.js
+
+glightbox:
+  css: https://cdn.jsdelivr.net/npm/glightbox@3/dist/css/glightbox.min.css
+  js: https://cdn.jsdelivr.net/npm/glightbox@3/dist/js/glightbox.min.js
+
+lazy-polyfill:
+  css: https://cdn.jsdelivr.net/npm/loading-attribute-polyfill@2/dist/loading-attribute-polyfill.min.css
+  js: https://cdn.jsdelivr.net/npm/loading-attribute-polyfill@2/dist/loading-attribute-polyfill.umd.min.js
+
+clipboard:
+  js: https://cdn.jsdelivr.net/npm/clipboard@2/dist/clipboard.min.js
+
+mathjax:
+  js: https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js

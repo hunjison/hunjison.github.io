@@ -1,0 +1,28 @@
+/*
+ * Self-hosted variable fonts.
+ *
+ * This file is wired in through _data/origin/cors.yml (`webfonts:`), which
+ * replaces Chirpy's default Google Fonts stylesheet. Keeping it as the
+ * `webfonts` target means no request ever leaves for fonts.googleapis.com.
+ *
+ * Sources: @fontsource-variable/inter and @fontsource-variable/jetbrains-mono.
+ * `format('woff2')` is deliberate — the older `format('woff2-variations')`
+ * is not universally recognised, and an unrecognised format string makes the
+ * browser discard the whole @font-face rule.
+ */
+
+@font-face {
+  font-family: 'Inter var';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/assets/fonts/inter-latin-wght-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'JetBrains Mono var';
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url('/assets/fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2');
+}
