@@ -177,9 +177,9 @@ social:
   links:
     - https://github.com/hunjison
     - https://www.linkedin.com/in/jihun-son-9a749924a/
-
-theme_mode: dark
 ```
+
+Leave `theme_mode` **empty**. It looks like the way to express the spec's dark-first intent, but it is a hard lock, not a default: `_base.scss` computes `$enable-light: $theme == light or $enable-dual`, so setting `dark` stops the light block being emitted at all — the Task 3 light palette becomes dead code and the sidebar toggle disappears. Empty enables dual mode: follow the OS preference, with a working toggle.
 
 Delete the `twitter:` block and the `- https://twitter.com/username` link entry — an unset Twitter handle emits a broken SEO meta tag.
 
@@ -289,9 +289,15 @@ The first half reproduces the gem's own entry point verbatim — the shadowing f
    Dark: cool near-black, amber primary, cyan secondary.
    Light: same hues, darkened — amber on white is ~1.9:1 and unusable.
    Contrast ratios noted per token, measured against that mode's --main-bg.
+
+   Selectors must be ':root[...]', not 'html[...]'. Chirpy defines its own
+   colors at ':root[data-bs-theme="dark"]' — specificity (0,2,0). An
+   'html[...]' rule is (0,1,1) and loses, so the overrides compile but never
+   apply. Matching ':root' ties specificity, and source order (we are
+   appended after '@use main') decides in our favour.
    ---------------------------------------------------------------- */
 
-html[data-bs-theme='dark'] {
+@mixin palette-dark {
   --main-bg: #0d0f12;
   --sidebar-bg: #090b0e;
   --card-bg: #12151a;
@@ -311,7 +317,7 @@ html[data-bs-theme='dark'] {
   --checkbox-checked-color: #ffa726;
 }
 
-html[data-bs-theme='light'] {
+@mixin palette-light {
   --link-color: #9a5b00;              /*  5.4:1 on white */
   --link-underline-color: #e0c9a6;
   --site-title-color: #9a5b00;
@@ -319,6 +325,17 @@ html[data-bs-theme='light'] {
 
   --btn-share-hover-color: #00707f;   /*  5.8:1 on white */
   --checkbox-checked-color: #9a5b00;
+}
+
+/* Explicit choice — the visitor has used the sidebar toggle. */
+:root[data-bs-theme='dark'] { @include palette-dark; }
+:root[data-bs-theme='light'] { @include palette-light; }
+
+/* No choice yet — first visit, no attribute set. Without this branch a
+   first-time visitor sees stock Chirpy colors. */
+:root:not([data-bs-theme]) {
+  @media (prefers-color-scheme: dark) { @include palette-dark; }
+  @media (prefers-color-scheme: light) { @include palette-light; }
 }
 ```
 

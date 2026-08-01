@@ -1,0 +1,78 @@
+---
+---
+
+@use 'abstracts/variables' with (
+  $theme: '{{ site.theme_mode }}'
+);
+
+/* prettier-ignore */
+@use 'main
+{%- if jekyll.environment == 'production' -%}
+  .bundle
+{%- endif -%}
+';
+
+/* append your custom style below */
+
+/* ── Diagnostic-instrumentation palette ───────────────────────────
+   Dark: cool near-black, amber primary, cyan secondary.
+   Light: same hues, darkened — amber on white is ~1.9:1 and unusable.
+   Contrast ratios noted per token, measured against that mode's --main-bg.
+
+   Selectors must be ':root[...]', not 'html[...]'. Chirpy defines its own
+   colors at ':root[data-bs-theme="dark"]' — specificity (0,2,0). An
+   'html[...]' rule is (0,1,1) and loses, so the overrides compile but never
+   apply. Matching ':root' ties specificity, and source order (we are
+   appended after '@use main') decides in our favour.
+   ---------------------------------------------------------------- */
+
+@mixin palette-dark {
+  --main-bg: #0d0f12;
+  --sidebar-bg: #090b0e;
+  --card-bg: #12151a;
+  --main-border-color: #1c2026;
+  --sidebar-border-color: #1c2026;
+
+  --text-color: #b8bec6; /* 10.3:1 */
+  --heading-color: #e6edf3; /* 15.4:1 */
+  --sidebar-active-color: #ffffff;
+
+  --link-color: #ffa726; /*  9.9:1 */
+  --link-underline-color: #8c5a14;
+  --site-title-color: #ffa726;
+  --toc-highlight: #ffa726;
+
+  --btn-share-hover-color: #4dd0e1; /* 10.5:1 */
+  --checkbox-checked-color: #ffa726;
+}
+
+@mixin palette-light {
+  --link-color: #9a5b00; /*  5.4:1 on white */
+  --link-underline-color: #e0c9a6;
+  --site-title-color: #9a5b00;
+  --toc-highlight: #9a5b00;
+
+  --btn-share-hover-color: #00707f; /*  5.8:1 on white */
+  --checkbox-checked-color: #9a5b00;
+}
+
+/* Explicit choice — the visitor has used the sidebar toggle. */
+:root[data-bs-theme='dark'] {
+  @include palette-dark;
+}
+
+:root[data-bs-theme='light'] {
+  @include palette-light;
+}
+
+/* No choice yet — first visit, no attribute set. Without this branch a
+   first-time visitor sees stock Chirpy colors. */
+:root:not([data-bs-theme]) {
+  @media (prefers-color-scheme: dark) {
+    @include palette-dark;
+  }
+
+  @media (prefers-color-scheme: light) {
+    @include palette-light;
+  }
+}
