@@ -372,10 +372,18 @@ git commit -m "feat: add diagnostic-instrumentation color palette"
 
 **Files:**
 - Create: `assets/fonts/inter-latin-wght-normal.woff2`, `assets/fonts/jetbrains-mono-latin-wght-normal.woff2`
-- Modify: `assets/css/jekyll-theme-chirpy.scss` (append below Task 3's block)
+- Create: `assets/css/fonts.css` (the `@font-face` rules)
+- Create: `_data/origin/cors.yml` (shadows the gem's, to drop Google Fonts)
+- Modify: `assets/css/jekyll-theme-chirpy.scss`
 
 **Interfaces:**
-- Consumes: `assets/css/jekyll-theme-chirpy.scss` from Task 3. Append only — do not restructure the color block.
+- Consumes: `assets/css/jekyll-theme-chirpy.scss` from Task 3.
+
+**Chirpy loads its own Google Fonts.** `_includes/head.html` emits a `<link>` built from `site.data.origin[type].webfonts`, which in the gem's `_data/origin/cors.yml` points at `fonts.googleapis.com` for Lato and Source Sans Pro. Adding `@font-face` rules does **not** remove that request — the spec's "no third-party font request" goal is only met by also shadowing that data file. Jekyll data files replace rather than merge, so the shadow must be a complete copy; note the re-sync obligation on theme upgrade.
+
+**Override the SCSS variables, don't fight them in CSS.** `_sass/abstracts/_variables.scss` declares `$font-family-base` and `$font-family-heading` as `!default`, so they can be set in the existing `@use 'abstracts/variables' with (...)` block. Every theme rule that references them follows automatically — `h1`–`h5` get the heading font through the `%heading` placeholder. Only four selectors hardcode a family and need CSS: `kbd`, `.pagination`, `#archives .day`, `#tags .tag span`.
+
+**Watch specificity again.** The theme styles the site title as `#sidebar .site-title` (1,1,0). A bare `.site-title` override (0,1,0) loses silently — the same class of bug as Task 3.
 
 - [ ] **Step 1: Download the variable fonts**
 
