@@ -89,10 +89,13 @@ git clone --depth 1 https://github.com/cotes2020/chirpy-starter.git \
 Copy in only these, overwriting the placeholder `_config.yml`:
 
 ```
-Gemfile  _config.yml  index.html  .gitignore  .gitattributes
+Gemfile  _config.yml  index.html  .gitignore  .gitattributes  .nojekyll
 _plugins/posts-lastmod-hook.rb
 _tabs/about.md  _tabs/archives.md  _tabs/categories.md  _tabs/tags.md
+_data/contact.yml  _data/share.yml
 ```
+
+`_data/` is **required**, not optional. Jekyll reads `_layouts`, `_includes`, `_sass`, and `assets` from a gem theme but **not `_data`** — which is why the starter bundles it. `_data/contact.yml` drives the sidebar contact icons; without it they vanish.
 
 Do **not** copy `.gitmodules`, `.devcontainer/`, `tools/`, `LICENSE`, or `README.md`.
 
@@ -142,7 +145,7 @@ git commit -m "feat: scaffold Chirpy 7.6 site skeleton"
 ### Task 2: Site configuration and identity
 
 **Files:**
-- Modify: `_config.yml`
+- Modify: `_config.yml`, `_data/contact.yml`
 
 **Interfaces:**
 - Consumes: the skeleton from Task 1.
@@ -181,6 +184,27 @@ theme_mode: dark
 Delete the `twitter:` block and the `- https://twitter.com/username` link entry — an unset Twitter handle emits a broken SEO meta tag.
 
 Leave `comments.provider` and every `analytics.*` id **empty** — the spec defers both.
+
+- [ ] **Step 1b: Add the LinkedIn icon to the sidebar**
+
+`social.links` in `_config.yml` only feeds SEO metadata. The sidebar icon row is driven separately by `_data/contact.yml`, where LinkedIn ships commented out. Edit `_data/contact.yml`: delete the `twitter` block, and uncomment the `linkedin` block with the real URL, so the list reads:
+
+```yaml
+- type: github
+  icon: "fab fa-github"
+
+- type: linkedin
+  icon: "fab fa-linkedin"
+  url: "https://www.linkedin.com/in/jihun-son-9a749924a/"
+
+- type: email
+  icon: "fas fa-envelope"
+  noblank: true
+
+- type: rss
+  icon: "fas fa-rss"
+  noblank: true
+```
 
 - [ ] **Step 2: Rebuild**
 
