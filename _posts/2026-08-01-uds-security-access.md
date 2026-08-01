@@ -5,6 +5,7 @@ categories: [Automotive Security]
 tags: [uds, can, iso-14229, reverse-engineering]
 media_subpath: /assets/img/posts/2026-08-01-uds-security-access
 mermaid: true
+published: false # hidden from the site; delete this line to publish
 ---
 
 Unified Diagnostic Services (UDS, ISO 14229) gates privileged operations —
